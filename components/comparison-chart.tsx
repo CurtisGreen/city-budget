@@ -8,6 +8,7 @@ import {
   CartesianGrid,
   Legend,
   Tooltip,
+  ReferenceLine,
 } from "recharts";
 import {
   Card,
@@ -109,6 +110,7 @@ export function ComparisonChart({
           >
             <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
             <XAxis dataKey="year" className="text-xs" />
+            <ReferenceLine y={0} strokeWidth={1.5} strokeOpacity={0.65} />
             <YAxis
               tickFormatter={(value) => formatter(value, maximumFractionDigits)}
               className="text-xs"

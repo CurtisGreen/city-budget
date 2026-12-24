@@ -13,6 +13,7 @@ export const chartConfigs: Record<string, ChartConfig> = {
     upwardDescription: "More Sustainable",
     downwardDescription: "Less Sustainable",
     formula: "Current & other assets - (Liabilities + Deferred inflows)",
+    // range: [0, 0],
   },
   financialAssetsToLiabilities: {
     title: "Financial Assets to Liabilities",
