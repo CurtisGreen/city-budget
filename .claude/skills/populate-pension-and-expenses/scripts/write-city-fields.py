@@ -79,6 +79,8 @@ def js(v, ind):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     argv = [a for a in sys.argv[1:] if not a.startswith("-")]
     dry = "--dry-run" in sys.argv
     force = "--force" in sys.argv
@@ -151,8 +153,8 @@ def main():
     if dry:
         print("\n--dry-run: nothing written")
         return 0
-    path.write_text(out, encoding="utf-8")
-    print(f"\nwrote {path} — now run: npx prettier --write {path}")
+    path.write_bytes(out.encode("utf-8"))  # bytes: keep LF on Windows
+    print(f"\nwrote {path.as_posix()} — now run: npx prettier --write {path.as_posix()}")
     return 0
 
 

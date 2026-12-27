@@ -71,6 +71,8 @@ def find_all(lines, rx):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     p = argparse.ArgumentParser(add_help=False)
     p.add_argument("dump")
     p.add_argument("--find")

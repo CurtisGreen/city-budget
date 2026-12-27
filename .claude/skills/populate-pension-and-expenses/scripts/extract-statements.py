@@ -33,6 +33,7 @@ text, all of it from a broken ToUnicode map -- Forest Hill FY2019). Mojibake pas
 """
 
 import argparse
+import glob
 import json
 import os
 import re
@@ -866,6 +867,8 @@ def year_of(path):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     ap = argparse.ArgumentParser(add_help=False)
     ap.add_argument("dumps", nargs="+")
     ap.add_argument("--table", choices=["soa", "funds", "rsi", "mda", "stat"], action="append")
@@ -879,7 +882,9 @@ def main():
 
     want = a.table or ["soa", "funds", "rsi", "mda", "stat"]
     results = []
-    for path in a.dumps:
+    # PowerShell and cmd pass wildcards through unexpanded
+    dumps = [p for d in a.dumps for p in (sorted(glob.glob(d)) or [d])]
+    for path in dumps:
         text = open(path, encoding="utf-8", errors="replace").read()
         st, why = health(text)
         rec = {"file": os.path.basename(path), "year": year_of(path), "health": st, "healthWhy": why}

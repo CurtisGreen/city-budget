@@ -71,7 +71,7 @@ Legend renders as `{City} - {name}`, so keep `name` short: `"TMRS"`, `"Employees
 say so and point to **add-city** (don't populate a city that doesn't exist). Then, from repo root:
 
 ```bash
-node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
+node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run --no-capture-output -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
 ```
 
 - `audit-expenses.mjs` prints a per-year ✓/· coverage matrix for the 5 tax/expense fields, lists the
@@ -94,7 +94,7 @@ skip the other half's extraction.
 ## 1. Fetch the shared PDFs — ONCE
 
 Source PDFs come from `manifests/{id}.json`. Fetch per **validate-city §2a**: manifest `file` →
-`url` (curl_cffi `impersonate="chrome"` for Akamai/Cloudflare, via `conda run -n city-budget python`) → `archiveUrl`. Discovery quirks per
+`url` (curl_cffi `impersonate="chrome"` for Akamai/Cloudflare, via `conda run --no-capture-output -n city-budget python`) → `archiveUrl`. Discovery quirks per
 **add-city `SKILL.md §2 a/a1/a2`** (verify right-city + FYE). Any city-specific access quirk is
 worth a `reference` memory note (e.g. addison-acfr-sources).
 
@@ -123,13 +123,13 @@ every dump at once — one call for the whole city, however many reports it has:
 
 ```bash
 S=.claude/skills/populate-pension-and-expenses/scripts
-for y in $(seq 2015 2025); do pdftotext -layout {scratch}/{id}-fy$y.pdf {scratch}/{id}-fy$y.txt; done
-conda run -n city-budget python $S/extract-statements.py {scratch}/{id}-fy*.txt > {scratch}/extracted.json   # ALL dumps, one call
-conda run -n city-budget python $S/extract-statements.py {scratch}/{id}-fy2025.txt --summary                  # orient on ONE report
+for y in $(seq 2015 2025); do conda run --no-capture-output -n city-budget pdftotext -layout {scratch}/{id}-fy$y.pdf {scratch}/{id}-fy$y.txt; done
+conda run --no-capture-output -n city-budget python $S/extract-statements.py {scratch}/{id}-fy*.txt > {scratch}/extracted.json   # ALL dumps, one call
+conda run --no-capture-output -n city-budget python $S/extract-statements.py {scratch}/{id}-fy2025.txt --summary                  # orient on ONE report
 ```
 
 **Use these scripts first; hand-roll only as an exception.** They are stdlib-only but still run
-through `conda run -n city-budget python` (create-manifest "Python env"). When `extract-statements.py`
+through `conda run --no-capture-output -n city-budget python` (create-manifest "Python env"). When `extract-statements.py`
 returns `found: false`, an empty `rsi`, or a `COLUMN_SUSPECT`, read that table with `show-table.py`
 and stage the numbers by hand. Custom parsing is fine when a format is genuinely exceptional, but run
 the scripts first, say in the report which tables they failed on, and when the miss is generic extend
@@ -161,7 +161,7 @@ Take its flags seriously; on the Forest Hill run each one was a real defect:
 
 | Flag                                    | What it means                                                                                                                                                                                                                                                                                                                                             |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `health: scan` / `health: mojibake`     | OCR the PDF. Mojibake = plenty of text, none of it English (a broken ToUnicode map); it passes any naive "has text?" test. If a page comes back garbled after OCR, it is landscape — re-OCR that page with `sips -r 90`.                                                                                                                                  |
+| `health: scan` / `health: mojibake`     | OCR the PDF. Mojibake = plenty of text, none of it English (a broken ToUnicode map); it passes any naive "has text?" test. If a page comes back garbled after OCR, it is landscape — rotate the page image 90° and OCR it again (`tesseract --psm 1` detects the rotation itself).                                                                                                                                  |
 | `CHECK_FAIL` (soa)                      | rows do not sum to the report's own printed total. Cross-check the MD&A: Forest Hill FY2016 is off by $1 in the ACFR itself, and the MD&A rows foot exactly.                                                                                                                                                                                              |
 | `TOTAL_UNREADABLE`                      | the total line is damaged. It is refused rather than returned, because a partly-parsed total is a plausible wrong number.                                                                                                                                                                                                                                 |
 | `COLUMN_SUSPECT`                        | the statement is split across two pages, so the rightmost column is ONE FUND, not Total Governmental Funds. Such a column reconciles perfectly — this is the only check that sees it.                                                                                                                                                                     |
@@ -207,10 +207,10 @@ statistical-section tables, hotel-fund schedules, the footnotes that drive
 
 ```bash
 S=.claude/skills/populate-pension-and-expenses/scripts
-conda run -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --list
-conda run -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --find 'Schedule of Changes in Net Pension' --occurrence 2 --lines 46 \
+conda run --no-capture-output -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --list
+conda run --no-capture-output -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --find 'Schedule of Changes in Net Pension' --occurrence 2 --lines 46 \
     --rows 'ending of year|net position - ending|% of TPL|Covered payroll'
-conda run -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --from 'Functions/Program' --to 'TOTAL PRIMARY GOVERNMENT'
+conda run --no-capture-output -n city-budget python $S/show-table.py {scratch}/{id}-fy{year}.txt --from 'Functions/Program' --to 'TOTAL PRIMARY GOVERNMENT'
 ```
 
 Every figure and label it prints is verbatim, so it cannot change what you extract. It prints
@@ -387,7 +387,7 @@ omission), which is reported separately from a gap.
 **b. Prove, before anything is written:**
 
 ```bash
-conda run -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/verify-extraction.py {scratch}/staged.json \
+conda run --no-capture-output -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/verify-extraction.py {scratch}/staged.json \
     --extracted {scratch}/extracted.json      # run from the REPO ROOT
 ```
 
@@ -422,14 +422,14 @@ basis difference: that signature FAILs, while a merely unexplained gap reports `
 **c. Write** (refuses unless (b) passes; `--dry-run` to preview):
 
 ```bash
-conda run -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/write-city-fields.py {scratch}/staged.json
+conda run --no-capture-output -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/write-city-fields.py {scratch}/staged.json
 ```
 
 Then verify in **ONE** Bash call (format → both audits → typecheck → build), not five:
 
 ```bash
 npx prettier --write data/acfr-json/{id}.ts && npx prettier --check data/acfr-json/{id}.ts
-node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
+node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run --no-capture-output -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
 npx tsc --noEmit 2>&1 | grep -iE "{id}|acfr-json"; npm run build 2>&1 | tail -5
 ```
 

@@ -123,7 +123,10 @@ if (onlyAt !== -1 && only.length === 0) {
   console.error("--only needs at least one city id, e.g. --only houston");
   process.exit(2);
 }
-const allPaths = globSync("data/geojson/*.ts").sort();
+// globSync returns backslash paths on Windows
+const allPaths = globSync("data/geojson/*.ts")
+  .map((path) => path.replaceAll("\\", "/"))
+  .sort();
 const paths = only.length
   ? only.map((id) => {
       const path = `data/geojson/${id}-geojson.ts`;
@@ -165,6 +168,7 @@ if (write) {
   for (const { path, rebuilt } of results) writeFileSync(path, rebuilt);
   execFileSync("npx", ["--yes", PRETTIER, "--write", ...paths], {
     stdio: "ignore",
+    shell: process.platform === "win32", // npx is a .cmd file there
   });
 }
 

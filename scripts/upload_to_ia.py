@@ -16,6 +16,7 @@ Usage (activate first: conda activate city-budget):
 """
 
 import argparse
+import glob
 import io
 import json
 import os
@@ -107,12 +108,12 @@ def push(city_id, year, pdf_bytes, city_name, source_url):
 
 def process(manifest_path, force):
     """Upload every entry in one manifest. Returns the number that failed."""
-    manifest = json.loads(Path(manifest_path).read_text())
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     city_id, city_name = manifest["id"], manifest["city"]
     base = Path(manifest_path).parent
 
     def save():  # after every upload, so a Ctrl-C keeps completed years
-        Path(manifest_path).write_text(json.dumps(manifest, indent=2) + "\n")
+        Path(manifest_path).write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))  # bytes: keep LF on Windows
 
     def handle(pdf):  # True if the entry failed
         tag = f"{city_id} FY{pdf['year']}"
@@ -155,6 +156,8 @@ def process(manifest_path, force):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     ap = argparse.ArgumentParser(description="Fetch ACFR PDFs and upload to Internet Archive.")
     ap.add_argument("manifests", nargs="+", help="path(s) to manifests/{id}.json")
     ap.add_argument("--force", action="store_true", help="re-upload even if archiveUrl is set")
@@ -172,7 +175,8 @@ def main():
 
     # Serial across cities too (see push()), one bad manifest can't kill the others
     failures = 0
-    for m in args.manifests:
+    # PowerShell and cmd pass wildcards through unexpanded
+    for m in [p for a in args.manifests for p in (sorted(glob.glob(a)) or [a])]:
         print(f"{m}:")
         try:
             failures += process(m, args.force)

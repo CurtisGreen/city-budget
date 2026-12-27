@@ -4,7 +4,7 @@
 - IA rejects PDFs with v1.5+ features, so we set Ghostscript compatibility to v1.3
 - Output goes to inbox/parsed/{id}-FY{year}.pdf, text layer intact
 - Unstaged targets are downloaded from the manifest url, then repointed to source:"manual"
-- Ghostscript must already be on PATH, `conda install -c conda-forge ghostscript` works
+- Ghostscript comes with the conda env (environment.yml)
 
 Usage (activate first: conda activate city-budget):
   python scripts/repair_pdfs.py richland-hills:2025
@@ -47,7 +47,7 @@ def find_gs():
 
 
 def manifest_entry(city_id, year):
-    manifest = json.loads((ROOT / "manifests" / f"{city_id}.json").read_text())
+    manifest = json.loads((ROOT / "manifests" / f"{city_id}.json").read_text(encoding="utf-8"))
     for entry in manifest["pdfs"]:
         if entry["year"] == year:
             return entry
@@ -95,7 +95,7 @@ def redistill(gs, src, out):
         [gs, "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.3", "-dPDFSETTINGS=/prepress",
          "-dNOPAUSE", "-dBATCH", "-dQUIET", "-dAutoRotatePages=/None",
          f"-sOutputFile={out}", str(src)],
-        capture_output=True, text=True, timeout=600,
+        capture_output=True, encoding="utf-8", errors="replace", timeout=600,
     )
     if r.returncode != 0:
         return f"gs exit {r.returncode}: {(r.stderr or r.stdout)[:200]}"
@@ -107,16 +107,18 @@ def redistill(gs, src, out):
 def repoint(city_id, year, parsed_rel):
     """Point the manifest entry at the repaired file."""
     mpath = ROOT / "manifests" / f"{city_id}.json"
-    manifest = json.loads(mpath.read_text())
+    manifest = json.loads(mpath.read_text(encoding="utf-8"))
     for entry in manifest["pdfs"]:
         if entry["year"] == year:
             entry["source"] = "manual"
             entry["file"] = parsed_rel
             entry.pop("url", None)
-    mpath.write_text(json.dumps(manifest, indent=2) + "\n")
+    mpath.write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))  # bytes: keep LF on Windows
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     ap = argparse.ArgumentParser(description="Ghostscript re-distill IA-rejected ACFR PDFs.")
     ap.add_argument("targets", nargs="+", type=parse_target, metavar="CITY:YEAR",
                     help="e.g. richland-hills:2025")
@@ -125,8 +127,8 @@ def main():
 
     gs = find_gs()
     if not gs:
-        sys.exit("ghostscript not found. Put `gs` on PATH (no brew: a static binary from "
-                 "ghostscript.com/releases, or `conda install -c conda-forge ghostscript`).")
+        sys.exit("ghostscript not found. It ships with the conda env: "
+                 "`conda env update -f environment.yml --prune`, then `conda activate city-budget`.")
     print(f"using {gs}")
     PARSED.mkdir(parents=True, exist_ok=True)  # also creates INBOX
 
@@ -143,7 +145,7 @@ def main():
         print(f"  OK    {tag}: {src.stat().st_size // 1024}KB -> {out.stat().st_size // 1024}KB  {out.relative_to(ROOT)}")
         ok.append(tag)
         if not args.no_repoint:
-            repoint(city_id, year, str(out.relative_to(ROOT)))
+            repoint(city_id, year, out.relative_to(ROOT).as_posix())
 
     print(f"\nrepaired {len(ok)}/{len(args.targets)}" + (f", failed: {', '.join(failed)}" if failed else ""))
     if ok and not args.no_repoint:

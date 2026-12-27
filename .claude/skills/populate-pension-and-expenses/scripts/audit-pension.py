@@ -13,7 +13,7 @@ def parse(city):
     if not path.exists():
         print(f"✗ {path} not found — city not added (see add-city)")
         sys.exit(1)
-    src = path.read_text()
+    src = path.read_text(encoding="utf-8")
     years = {}
     for block in re.split(r"\n  \{", src):
         m = re.search(r"fiscalYear:\s*([\d_]+)", block)
@@ -42,6 +42,8 @@ def parse(city):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     if len(sys.argv) < 2:
         print("usage: audit.py {city-id}")
         sys.exit(2)

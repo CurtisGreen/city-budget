@@ -67,7 +67,7 @@ a. **Source PDFs come ONLY from `manifests/{id}.json`. Do NOT hunt for PDFs.** F
      path (`inbox/...`) if present → else **`url`** (the original city source) → else **`archiveUrl`**
      (the permanent Internet Archive copy). Rationale: the manual/original file is the exact
      document; the IA copy is the fallback if neither local file nor live URL is available. Read a
-     local `file` from disk; fetch a `url` with `curl_cffi impersonate="chrome"` (Akamai TLS) via `conda run -n city-budget python` (see create-manifest "Python env"); fetch
+     local `file` from disk; fetch a `url` with `curl_cffi impersonate="chrome"` (Akamai TLS) via `conda run --no-capture-output -n city-budget python` (see create-manifest "Python env"); fetch
      an `archiveUrl` with plain `curl -sL`. The year range you work with = exactly the years present
      in the manifest (may be a subset of FY2015–2025).
    - **If a year is absent from the manifest, or its PDF can't be fetched/opened** (404,
@@ -111,7 +111,8 @@ b. Read strategy (minimize PDFs actually parsed), applied over the years the man
       the change in the final report.
 c. Download the manifest PDFs you need (per b) to a temp dir, then extract with
    **`pdftotext -layout`** (NOT WebFetch — WebFetch's summarizer mangles financial tables and
-   drops columns). `pdftotext` is at /opt/homebrew/bin. If a fetched file isn't `%PDF` or
+   drops columns). Run it from the conda env,
+   `conda run --no-capture-output -n city-budget pdftotext …` (see create-manifest "Python env"). If a fetched file isn't `%PDF` or
    `pdftotext` fails on it, treat it as a manifest gap (step a) — log + skip, don't hunt.
    Workflow per report:
    - `pdftotext -layout file.pdf file.txt` then `awk '/\f/{p++}...'` or per-page
@@ -123,7 +124,7 @@ c. Download the manifest PDFs you need (per b) to a temp dir, then extract with
 c2. **USE THE EXISTING SCRIPTS FIRST; hand-roll only as an exception.** The Houston run skipped
    straight to six scratch parsers (SoA, net position, funds, pension, capital note) and then
    fought bugs in each; the repo already ships the tooling in `.claude/skills/populate-pension-and-expenses/scripts/`
-   (`S=` that path). Run every script as `conda run -n city-budget python $S/<script>`:
+   (`S=` that path). Run every script as `conda run --no-capture-output -n city-budget python $S/<script>`:
    1. `extract-statements.py {scratch}/{id}-fy*.txt > {scratch}/extracted.json` (ALL dumps, one
       call) — then query the JSON; it already carries the SoA rows, funds statement, RSI schedules
       and MD&A table with their self-checks. See populate-pension-and-expenses `SKILL.md §1`.
@@ -134,7 +135,7 @@ c2. **USE THE EXISTING SCRIPTS FIRST; hand-roll only as an exception.** The Hous
       scan): run the script first, name in the report which tables it failed on and why, and keep
       the custom code to those tables.
    3. If the miss is generic (it will recur on the next city), fix `extract-statements.py` and add
-      a case to `test-extract-statements.py` (run `conda run -n city-budget python
+      a case to `test-extract-statements.py` (run `conda run --no-capture-output -n city-budget python
       $S/test-extract-statements.py`) — a reusable fix lands in the repo, not a scratchpad. Houston
       gaps to start from: RSI returned 0 schedules in all 11 reports; the funds parser raised
       `COLUMN_SUSPECT` in all 11; the MD&A table was found in only 7 of 11 (it is printed in
@@ -323,7 +324,7 @@ GeoJSON, will NOT match until formatted:
 - Run BOTH optional-field audits from repo root — they need no PDFs and catch a bad breakdown or
   pension series immediately:
   ```bash
-  node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
+  node .claude/skills/populate-pension-and-expenses/scripts/audit-expenses.mjs {id}; conda run --no-capture-output -n city-budget python .claude/skills/populate-pension-and-expenses/scripts/audit-pension.py {id}
   ```
   Expect full coverage (except years you reported as gaps), `reconciliation ✓`, plausible funded
   ratios, no anomalies. Exit 1 = a value you wrote is arithmetically wrong — fix it, don't ship it.

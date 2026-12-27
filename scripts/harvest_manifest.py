@@ -149,6 +149,8 @@ def gather(args):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     ap = argparse.ArgumentParser(description="Harvest ACFR PDF URLs into manifests/{id}.json.")
     ap.add_argument("--id", required=True)
     ap.add_argument("--city", required=True)
@@ -179,7 +181,7 @@ def main():
                     afr_years.append(res[0])
 
     mpath = ROOT / "manifests" / f"{args.id}.json"
-    manifest = json.loads(mpath.read_text()) if mpath.exists() else {"id": args.id, "city": args.city, "pdfs": []}
+    manifest = json.loads(mpath.read_text(encoding="utf-8")) if mpath.exists() else {"id": args.id, "city": args.city, "pdfs": []}
     by_year = {p["year"]: p for p in manifest["pdfs"]}
     added = []
     for y in sorted(found):
@@ -188,7 +190,7 @@ def main():
         by_year[y] = {"year": y, "source": "url", "url": found[y], "archiveUrl": by_year.get(y, {}).get("archiveUrl")}
         added.append(y)
     manifest["pdfs"] = [by_year[y] for y in sorted(by_year)]
-    mpath.write_text(json.dumps(manifest, indent=2) + "\n")
+    mpath.write_bytes((json.dumps(manifest, indent=2) + "\n").encode("utf-8"))  # bytes: keep LF on Windows
 
     wanted = range(YEAR_MIN, YEAR_MAX + 1)
     have = sorted(by_year)

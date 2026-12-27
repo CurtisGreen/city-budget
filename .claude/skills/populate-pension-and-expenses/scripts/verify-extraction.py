@@ -440,6 +440,8 @@ def soa_tax_match(years, extracted, convention):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")  # Windows defaults to cp1252
     argv = sys.argv[1:]
     args = [a for a in argv if not a.startswith("-")]
     quiet = "--quiet" in argv

@@ -3,6 +3,9 @@ channels:
   - conda-forge
 dependencies:
   - python=3.13
+  - poppler # pdftotext, pdftoppm
+  - ghostscript # scripts/repair_pdfs.py
+  - tesseract # OCR for scanned ACFRs
   - pip
   - pip:
       - -r scripts/requirements.txt

@@ -27,7 +27,22 @@ genuinely lack some years — a documented gap is fine; a fabricated URL is not.
 Define: `environment.yml` (repo root). Create once: `conda env create -f environment.yml`;
 update after requirements change: `conda env update -f environment.yml --prune`.
 Interactive shell: `conda activate city-budget`. From Claude/non-interactive: prefix every script
-with `conda run -n city-budget python …` (never bare `python`/`python3`).
+with `conda run --no-capture-output -n city-budget python …` (never bare `python`/`python3`).
+The env also provides `pdftotext`/`pdftoppm` (poppler), `gs` and `tesseract`; run them through
+the same prefix.
+
+**Windows** (the skills work on macOS and Windows; only these points differ):
+- Run the skills' commands in the **Bash tool (Git Bash)**, not PowerShell; they use `grep`, `awk`,
+  `seq` and heredocs.
+- Write `{scratch}` with forward slashes (`C:/Users/...`), and don't use `/tmp`: Python and Node
+  resolve it differently from Git Bash.
+- Never call a bare `pdftotext`: Git Bash ships the Xpdf build, whose `-layout` output and default
+  encoding differ from poppler's.
+- `conda run` can't take a multi-line `python -c`; write a script file in `{scratch}` and run that.
+- In Claude's Bash tool plain `conda` fails with `: command not found`, even after `conda init` (the
+  shell keeps conda's function but not `$CONDA_EXE`). Put this at the start of each Bash call, then
+  run the skills' `conda run …` commands unchanged:
+  `export CONDA_EXE="$HOME/miniforge3/Scripts/conda.exe"` (adjust if conda is installed elsewhere).
 
 **When handing a script to the user to run themselves** (e.g. `scripts/upload_to_ia.py`, which
 publishes to Internet Archive, so the user runs it): say in the same message that they must first
@@ -37,17 +52,19 @@ conda activate city-budget
 python scripts/upload_to_ia.py manifests/{id}.json
 ```
 **When the user directs you to run a script**, run it yourself with
-`conda run -n city-budget python …` — activate/use the env, never fall back to bare `python`.
+`conda run --no-capture-output -n city-budget python …` — activate/use the env, never fall back to bare `python`.
 
 Why: the `(base)` env can have a broken `curl_cffi` (macOS 27.2: `ImportError: symbol not found
 '_CFArrayAppendValue'`), and an env without `cryptography` makes pypdf fail on encrypted PDFs
 ("cryptography>=3.1 is required for AES algorithm"), so every PDF is silently rejected as a GAP.
-Preflight (2s): `conda run -n city-budget python -c "import curl_cffi, pypdf, cryptography"`.
+Preflight (2s): `conda run --no-capture-output -n city-budget python -c "import curl_cffi, pypdf, cryptography"`.
 **A year rejected with no obvious reason = suspect the env first** (run pypdf on the file by hand
 and read the exception) before concluding the PDF is bad.
 
 ## Method — follow the discovery ladder, then run the harvester
-1. **READ the playbook first:** `~/.claude/projects/-Users-curtis-Documents-other-city-budget/memory/acfr-source-discovery-playbook.md`
+1. **READ the playbook first:** `memory/acfr-source-discovery-playbook.md` in this project's Claude
+   memory directory (`~/.claude/projects/{project-slug}/memory/`, where the slug is the repo path with
+   separators as `-`). It is per-machine: if it's missing here, say so and use the ladder below
    — the tier-ordered method (structured API → WebSearch dedicated page → curl+grep → browser+expand
    → probe IDs → Wayback → manual) and per-CMS recipes. Also read `memory/{id}-acfr-sources.md` if it
    exists (city-specific quirks/URLs). Fetch everything with **curl_cffi impersonate="chrome"** — plain
@@ -61,7 +78,7 @@ and read the exception) before concluding the PDF is bad.
    not the label), maps year→url, and MERGES into `manifests/{id}.json` without clobbering uploaded
    entries. Pick the mode that fits the CMS:
    - Dedicated ACFR / finance page (CivicPlus DocumentCenter, showpublisheddocument, static links):
-     `conda run -n city-budget python scripts/harvest_manifest.py --id {id} --city "{City}" --page {URL}`
+     `conda run --no-capture-output -n city-budget python scripts/harvest_manifest.py --id {id} --city "{City}" --page {URL}`
    - CivicPlus **ArchiveCenter** category (holds all years): `--amid {…/Archive.aspx?AMID=n}`
    - Static filename pattern: `--pattern "…/report-{year}.pdf" --years 2015-2025`
    - **JS-rendered list** (raw HTML has no doc links — DocBox/`docbox.js`, SharePoint `.aspx`,

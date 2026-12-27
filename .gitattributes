@@ -1,0 +1,2 @@
+# LF everywhere: Prettier's default endOfLine is "lf", so a CRLF checkout on Windows fails --check
+* text=auto eol=lf

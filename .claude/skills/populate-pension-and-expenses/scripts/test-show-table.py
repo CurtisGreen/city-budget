@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for show-table.py --rows. Run: python3 test-show-table.py [DUMP.txt]
+"""Tests for show-table.py --rows. Run: python test-show-table.py [DUMP.txt]
 
 Positive tests prove the filter shows what it should; the NEGATIVE tests are the point — they
 prove it cannot silently drop the year header, cannot flip the squeeze decision by hiding the one
@@ -31,7 +31,7 @@ Source:  Annual Comprehensive Financial Reports
 
 def run(dump, *args):
     r = subprocess.run(
-        [sys.executable, str(SHOW), str(dump), *args], capture_output=True, text=True
+        [sys.executable, str(SHOW), str(dump), *args], capture_output=True, encoding="utf-8"
     )
     return r.stdout, r.stderr, r.returncode
 
@@ -46,7 +46,7 @@ def main():
 
     with tempfile.TemporaryDirectory() as td:
         dump = Path(td) / "fixture.txt"
-        dump.write_text(FIXTURE)
+        dump.write_text(FIXTURE, encoding="utf-8")
         anchor = "SCHEDULE OF CHANGES IN NET PENSION"
 
         full, full_err, rc = run(dump, "--find", anchor)
