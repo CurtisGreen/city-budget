@@ -18,13 +18,20 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { ChartTooltipContent } from "@/components/ui/chart";
-import type { ChartFormatType, CityData, CityMetrics } from "@/lib/types";
+import type { ChartFormatType, CityMetrics } from "@/lib/types";
 import { chartFormatters } from "@/lib/chart-utils";
 import { chartConfigs } from "@/lib/chart-configs";
 import { useId } from "react";
 
+// The parts of CityData the chart reads, so other entities (DotData) fit too
+interface ChartEntity {
+  info: { id: string; name: string };
+  financialData: { fiscalYear: number }[];
+  metrics: Partial<CityMetrics>[];
+}
+
 interface ComparisonChartProps {
-  cities: CityData[];
+  cities: ChartEntity[];
   averageMetrics?: CityMetrics[];
   metricKey: keyof CityMetrics;
   title: string;

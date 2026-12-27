@@ -24,7 +24,8 @@ import { chartConfigs } from "@/lib/chart-configs";
 
 interface PensionChartProps {
   cityName: string;
-  financialData: CityFinancialData[];
+  financialData: Pick<CityFinancialData, "fiscalYear" | "pensionPlans">[];
+  description?: string;
   metricKey: "pensionFundedRatio" | "adcCoverage";
 }
 
@@ -38,6 +39,7 @@ const PLAN_COLORS = [
 export function PensionChart({
   cityName,
   financialData,
+  description,
   metricKey,
 }: PensionChartProps) {
   const formatter = chartFormatters.percent;
@@ -77,7 +79,9 @@ export function PensionChart({
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="text-lg">{chartConfig.title}</CardTitle>
-        <CardDescription>{chartConfig.description}</CardDescription>
+        <CardDescription>
+          {description ?? chartConfig.description}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex">
         <div

@@ -12,7 +12,27 @@ import {
   mapDFWSalesTaxUsage,
 } from "./expense-category-groups";
 
-export function calculateACFRMetrics(data: CityFinancialData): CityMetrics {
+// Only the balance sheet and flow fields, so DoT data can share the formulas
+type MetricInputs = Pick<
+  CityFinancialData,
+  | "fiscalYear"
+  | "currentAndOtherAssets"
+  | "capitalAssets"
+  | "deferredOutflows"
+  | "liabilities"
+  | "deferredInflows"
+  | "totalRevenue"
+  | "operatingGrantsAndContributions"
+  | "capitalGrantsAndContributions"
+  | "debtInterest"
+  | "capitalAssetsNetofDepreciation"
+  | "governmentCapitalAssetsNotBeingDepreciated"
+  | "governmentCapitalAssetsBeingDepreciated"
+  | "businessCapitalAssetsNotBeingDepreciated"
+  | "businessCapitalAssetsBeingDepreciated"
+>;
+
+export function calculateACFRMetrics(data: MetricInputs): CityMetrics {
   const totalAssets = data.currentAndOtherAssets + data.capitalAssets;
   const totalLiabilities = data.liabilities + data.deferredInflows;
   const totalExternalTransfers =

@@ -1,6 +1,10 @@
-import { CityData } from "./types";
+// The parts of CityData and DotData the download needs
+export interface DownloadableData {
+  info: { id: string };
+  financialData: object[];
+}
 
-export const downloadACFR = (cityData: CityData) => {
+export const downloadACFR = (cityData: DownloadableData) => {
   const fileName = cityData.info.id + "-acfr-metrics.json";
   const jsonString = JSON.stringify(cityData.financialData, null, 2);
   const blob = new Blob([jsonString], { type: "text/json" });

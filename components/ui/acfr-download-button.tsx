@@ -1,10 +1,13 @@
 "use client";
 
-import { downloadACFR } from "@/lib/download-acfr";
-import { CityData } from "@/lib/types";
+import { downloadACFR, type DownloadableData } from "@/lib/download-acfr";
 import { Download } from "lucide-react";
 
-export const ACFRDownloadButton = ({ cityData }: { cityData: CityData }) => (
+export const ACFRDownloadButton = ({
+  cityData,
+}: {
+  cityData: DownloadableData;
+}) => (
   <div
     className="hover:bg-accent hover:text-accent-foreground rounded-sm py-1 px-2 transition-all cursor-pointer w-fit"
     onClick={() => downloadACFR(cityData)}

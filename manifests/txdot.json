@@ -1,0 +1,73 @@
+{
+  "id": "txdot",
+  "city": "Texas Department of Transportation",
+  "pdfs": [
+    {
+      "year": 2015,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2015.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2016,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2016.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2017,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2017.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2018,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2018.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2019,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2019.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2020,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/afr2020.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2022,
+      "source": "url",
+      "url": "https://ftp.dot.state.tx.us/pub/txdot/commission/2023/0126/12c4.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2023,
+      "source": "url",
+      "url": "https://www.txdot.gov/content/dam/docs/commission/2024/0117/12c4.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2024,
+      "source": "url",
+      "url": "https://www.txdot.gov/content/dam/docs/division/fin/acfr/2024-txdot-annual-comprehensive-financial-report.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2025,
+      "source": "url",
+      "url": "https://ftp.txdot.gov/pub/txdot-info/library/reports/gov/finance/txdot-acfr-fy25.pdf",
+      "archiveUrl": null
+    },
+    {
+      "year": 2026,
+      "source": "manual",
+      "file": "inbox/txdot-FY2026.pdf",
+      "url": "https://txdot.app.box.com/s/1a98756fo0699rp2ogbmppwmx0s1j7ez",
+      "archiveUrl": null
+    }
+  ]
+}
