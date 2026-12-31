@@ -16,20 +16,9 @@ export default function HomePage() {
     <div className="min-h-screen">
       <HomeNavbarMenu />
 
-      <section id="map" className="py-12 bg-muted/30">
+      <section id="map" className="py-4 bg-muted/30">
         <div className="container mx-auto px-4">
-          <div className="max-w-5xl mx-auto">
-            <h2 className="text-3xl font-bold mb-2 text-center">
-              Texas Financial Map
-            </h2>
-            <p className="text-muted-foreground text-center mb-8">
-              Change the dropdown to see different stats, or click on a city to
-              visit their page
-            </p>
-            <div className="m-auto">
-              <LazyMap cities={cities} />
-            </div>
-          </div>
+          <LazyMap cities={cities} />
         </div>
       </section>
 

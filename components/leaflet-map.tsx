@@ -139,7 +139,7 @@ export default function LeafletMap({ cities }: { cities: CityData[] }) {
     });
 
   return (
-    <div className="relative w-full md:w-[700px] lg:w-[900px] mx-auto">
+    <div className="relative w-full md:w-[700px] lg:w-[900px] xl:w-[1100px] mx-auto">
       <Card className="p-4 mb-[-10px] w-full gap-2 relative z-1000 md:absolute md:top-2 md:right-2 md:mb-0 md:w-fit md:max-w-[calc(100%-1rem)]">
         <Dropdown
           options={[
@@ -190,7 +190,7 @@ export default function LeafletMap({ cities }: { cities: CityData[] }) {
         // zoomControl={false}
         doubleClickZoom={false}
         // dragging={false}
-        className="h-[400px] md:h-[600px] lg:h-[650px] w-full rounded-sm"
+        className="h-[400px] md:h-[600px] lg:h-[650px] xl:h-[750px] w-full rounded-sm"
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
