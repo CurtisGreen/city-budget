@@ -63,10 +63,7 @@ export function DotInfoCard({ dotData }: { dotData: DotData }) {
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="space-y-4">
-            <Stat
-              icon={DollarSign}
-              label={`Total Revenue (FY ${latest.fiscalYear})`}
-            >
+            <Stat icon={DollarSign} label="Total Revenue">
               <Amount value={latest.totalRevenue} />
             </Stat>
             <Stat icon={Building} label="Assets">

@@ -39,8 +39,8 @@ export function DotProjectTable({ spending }: { spending: ProjectSpending[] }) {
       <CardHeader>
         <CardTitle className="text-lg">Spending by Project Type</CardTitle>
         <CardDescription>
-          Data is from Program Expenditures reports because TxDOT doesn't give
-          detailed spending breakdowns in their ACFRs
+          From Program Expenditures reports because TxDOT ACFRs don't breakdown
+          spending
         </CardDescription>
       </CardHeader>
       <CardContent>

@@ -65,6 +65,7 @@ export const txdotInfo: DotInfo = {
   notes: [
     `FY 2018 AFR: "TxDOT’s total liabilities increased by $4.9 billion during the current fiscal year to $32.4 billion. The majority of this change is due to the recognition of $3.8 billion for TxDOT’s share of the state’s other post-employment (OPEB) obligation as a result of implementing GASB statement 75."`,
     `FY 2022 ACFR: "The decrease in liabilities was primarily due to a decrease in long-term pension liabilities of $2.7 billion during fiscal 2022."`,
+    `FY 2022 ACFR: "Changes in assumptions include the single discount rate increasing from 3.62 percent in 2021 to 7.00 percent in 2022." [...] "The change in total pension liability is due to the change in the single discount rate included as an assumption change."`,
     `FY 2025 ACFR: "The fund balance decreased by $2.6 billion in the State Highway Fund primarily due to the $1.7 billion PPP Buyout Expenditure and a $731.6 million increase in capital outlay expenditures in fiscal 2025 compared to fiscal 2024."`,
   ],
 };

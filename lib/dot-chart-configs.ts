@@ -21,7 +21,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     description:
       "The difference between financial assets and total liabilities, including the toll road systems.",
     whatItMeans:
-      "If this number is negative the department owes more than its financial assets cover and relies on future taxes, federal funds, and tolls to pay for past projects. Part of this total is deferred income from privately operated toll lanes, which is recognized as revenue over the life of those agreements rather than paid back.",
+      "A positive net financial position says the department has more financial assets than obligations and is in a better position to weather downturns, invest in infrastructure, or respond to emergencies without borrowing or service cuts. If this number is negative the department has spent more than it has saved and is relying on future taxes, federal funds, and tolls to pay past bills. ~$9B of the negative value is deferred inflows from toll lanes.",
     whatToLookFor:
       "A rising trend means the department is improving its financial buffer. A falling trend means commitments are growing faster than the money set aside for them.",
     formula: "Current & other assets - (Liabilities + Deferred inflows)",
@@ -30,7 +30,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     title: "Financial Assets to Liabilities",
     description: "The ratio of liquid assets to total liabilities",
     whatItMeans:
-      "This ratio shows whether the department has enough liquid financial resources to cover what it owes. Below 100% means it could not pay off its liabilities using only its financial assets.",
+      "This ratio shows whether the department has enough liquid financial resources to cover what it owes. A ratio below 100% means it would not be able to pay off its liabilities using only its financial assets.",
     whatToLookFor:
       "A rising trend means a stronger financial buffer. A falling trend means less ability to handle obligations without borrowing or delaying projects.",
     formula: "Current & other assets / (Liabilities + Deferred inflows)",
@@ -40,7 +40,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     description:
       "The value of all the department's assets (including highways and bridges) divided by its total liabilities.",
     whatItMeans:
-      "Above 100% means the department owns more than it owes. Most of the assets are roads and right-of-way that can't be sold to pay debt, so a high value here does not mean there is cash available.",
+      "A ratio above 100% means the department owns more than it owes (solvent). Below 100% means it owes more than it owns (insolvent). Most of the assets are roads and right-of-way that can't be sold to pay debt, so a high value here does not mean there is cash available.",
     whatToLookFor:
       "An upward trend means assets are being added faster than debt. A downward trend means the opposite.",
     formula:
@@ -71,7 +71,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     description:
       "The current value of the department's physical assets compared to their original cost.",
     whatItMeans:
-      "A low value means assets are aging. Land and unfinished construction don't depreciate, and together they are about a quarter of the total here, which keeps this value high.",
+      "This indicates how well the department is maintaining its infrastructure. A low value means assets are aging and wearing out. Land and unfinished construction don't depreciate, and together they are about a quarter of the total here, which keeps this value high.",
     whatToLookFor:
       "A declining trend means assets are wearing out faster than they are replaced. A stable or rising trend suggests reinvestment is keeping up.",
     formula:
@@ -94,7 +94,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     description:
       "The share of the Actuarially Determined Contribution (ADC) actually paid for the department's part of the state pension plan (ERS).",
     whatItMeans:
-      "Each year an actuary calculates what must be contributed to cover benefits earned that year plus a payment against the existing shortfall. Below 100% means the pension is being underfunded. Contribution rates are set by state law, not by the department.",
+      "Each year an actuary calculates what must be contributed to cover benefits earned that year plus a payment against the existing shortfall. Below 100% means the department is underfunding its pension. Contribution rates are set by state law, not by the department.",
     whatToLookFor:
       "At or above 100% every year means the full amount is being paid. A value persistently below 100% defers cost onto future budgets.",
     formula: "Contributions in relation to the ADC / ADC",
@@ -105,7 +105,7 @@ export const dotChartConfigs: Record<DotChartKey, DotChartText> = {
     whatItMeans:
       "This is how much of the retirement benefits already earned by employees is actually backed by money in the plan. 100% means fully funded. The remainder is an obligation that current or future taxpayers must cover.",
     whatToLookFor:
-      "Rising toward 100% is healthy. The jump in FY 2022 came mostly from a change in the discount rate used to value future benefits, not from new money.",
+      "Rising toward 100% is healthy. Changes in investment returns, discount rate, or benefit terms can also affect this, so you need to look at the broader trend over time.",
     formula: "Plan fiduciary net position / Total pension liability",
   },
 };
