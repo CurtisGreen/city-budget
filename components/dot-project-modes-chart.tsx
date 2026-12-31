@@ -18,32 +18,31 @@ import {
 } from "@/components/ui/card";
 import { ChartTooltipContent } from "@/components/ui/chart";
 import { chartFormatters } from "@/lib/chart-utils";
-import {
-  BICYCLE_PEDESTRIAN,
-  OTHER_MODES,
-  type ProjectSpending,
-} from "@/lib/dot-project-types";
+import type { ProjectSpending } from "@/lib/dot-project-types";
 
 // Light to dark, oldest to newest
 const yearColor = (index: number, count: number) =>
   `color-mix(in oklab, var(--chart-1) ${Math.round(35 + (65 * (index + 1)) / count)}%, white)`;
 
-const SHORT_LABELS: Record<string, string> = {
-  [BICYCLE_PEDESTRIAN]: "Bike & ped",
-  "Gulf Intracoastal Waterway": "Waterway",
-};
+const MODES = [
+  { key: "publicTransit", label: "Public transit" },
+  { key: "bicyclePedestrian", label: "Bike & ped" },
+  { key: "aviation", label: "Aviation" },
+  { key: "rail", label: "Rail" },
+  { key: "waterway", label: "Waterway" },
+] as const;
 
 export function DotProjectModesChart({
   spending,
 }: {
   spending: ProjectSpending[];
 }) {
-  const data = OTHER_MODES.map((mode) => {
-    const row: Record<string, number | string | undefined> = {
-      mode: SHORT_LABELS[mode] ?? mode,
+  const data = MODES.map(({ key, label }) => {
+    const row: Record<string, number | string> = {
+      mode: label,
     };
     for (const s of spending) {
-      row[`FY${s.fiscalYear}`] = s.otherModes[mode];
+      row[`FY${s.fiscalYear}`] = s[key];
     }
     return row;
   });

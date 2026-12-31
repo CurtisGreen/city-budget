@@ -1,4 +1,3 @@
-import { Fragment } from "react";
 import {
   Card,
   CardContent,
@@ -15,48 +14,33 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { chartFormatters } from "@/lib/chart-utils";
-import type { DotInfo } from "@/lib/dot-types";
-import {
-  BICYCLE_PEDESTRIAN,
-  sumTypes,
-  type ProjectSpending,
-} from "@/lib/dot-project-types";
+import type { ProjectSpending } from "@/lib/dot-project-types";
 
-const currency = (value?: number) =>
-  value === undefined ? "-" : chartFormatters.currency(value);
+const TYPES = [
+  { key: "highways", label: "Highways" },
+  { key: "publicTransit", label: "Public transit" },
+  { key: "bicyclePedestrian", label: "Bicycle & pedestrian*" },
+  { key: "aviation", label: "Aviation" },
+  { key: "rail", label: "Rail" },
+  { key: "waterway", label: "Gulf Intracoastal Waterway" },
+] as const;
 
 const share = (value: number, total: number) => {
   const percent = (value / total) * 100;
   return percent < 0.1 ? "<0.1%" : `${percent.toFixed(1)}%`;
 };
 
-export function DotProjectTable({
-  spending,
-  programExpenditures,
-}: {
-  spending: ProjectSpending[];
-  programExpenditures: DotInfo["programExpenditures"];
-}) {
-  const rows = spending.map((s) => ({
-    fiscalYear: s.fiscalYear,
-    total: s.total,
-    types: { Highways: sumTypes(s.highways), ...s.otherModes } as Record<
-      string,
-      number
-    >,
-  }));
-  const latest = rows[rows.length - 1];
-  const types = Object.keys(latest.types).sort(
-    (a, b) => latest.types[b] - latest.types[a],
-  );
+export function DotProjectTable({ spending }: { spending: ProjectSpending[] }) {
+  const latest = spending[spending.length - 1];
+  const types = [...TYPES].sort((a, b) => latest[b.key] - latest[a.key]);
 
   return (
     <Card className="h-full">
       <CardHeader>
         <CardTitle className="text-lg">Spending by Project Type</CardTitle>
         <CardDescription>
-          From Program Expenditures reports since TxDOT doesn't give sufficient
-          spending breakdown details in their ACFRs
+          Data is from Program Expenditures reports because TxDOT doesn't give
+          detailed spending breakdowns in their ACFRs
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -64,7 +48,7 @@ export function DotProjectTable({
           <TableHeader>
             <TableRow>
               <TableHead></TableHead>
-              {rows.map((s) => (
+              {spending.map((s) => (
                 <TableHead key={s.fiscalYear} className="text-right">
                   FY{s.fiscalYear}
                 </TableHead>
@@ -75,27 +59,24 @@ export function DotProjectTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {types.map((type) => (
-              <TableRow key={type}>
-                <TableCell className="whitespace-normal">
-                  {type}
-                  {type === BICYCLE_PEDESTRIAN && "*"}
-                </TableCell>
-                {rows.map((s) => (
+            {types.map(({ key, label }) => (
+              <TableRow key={key}>
+                <TableCell className="whitespace-normal">{label}</TableCell>
+                {spending.map((s) => (
                   <TableCell key={s.fiscalYear} className="text-right">
-                    {currency(s.types[type])}
+                    {chartFormatters.currency(s[key])}
                   </TableCell>
                 ))}
                 <TableCell className="text-right">
-                  {share(latest.types[type], latest.total)}
+                  {share(latest[key], latest.total)}
                 </TableCell>
               </TableRow>
             ))}
             <TableRow className="font-medium">
               <TableCell>Total</TableCell>
-              {rows.map((s) => (
+              {spending.map((s) => (
                 <TableCell key={s.fiscalYear} className="text-right">
-                  {currency(s.total)}
+                  {chartFormatters.currency(s.total)}
                 </TableCell>
               ))}
               <TableCell className="text-right">100%</TableCell>
@@ -103,8 +84,8 @@ export function DotProjectTable({
           </TableBody>
         </Table>
         <p className="text-xs text-muted-foreground mt-2">
-          * The Transportation Alternatives category, which is mostly but not
-          only bicycle and pedestrian projects.
+          * This is "Transportation Alternatives", which is mostly but not
+          entirely bicycle and pedestrian projects.
         </p>
       </CardContent>
     </Card>

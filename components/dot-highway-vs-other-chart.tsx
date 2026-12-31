@@ -18,7 +18,7 @@ import {
 } from "@/components/ui/card";
 import { ChartTooltipContent } from "@/components/ui/chart";
 import { chartFormatters } from "@/lib/chart-utils";
-import { sumTypes, type ProjectSpending } from "@/lib/dot-project-types";
+import type { ProjectSpending } from "@/lib/dot-project-types";
 
 const SERIES = [
   { key: "highways", name: "Highways", color: "var(--chart-1)" },
@@ -44,10 +44,15 @@ export function DotHighwayVsOtherChart({
             minHeight: "300px",
           }}
           responsive
-          data={spending.map(({ fiscalYear, highways, otherModes }) => ({
-            fiscalYear,
-            highways: sumTypes(highways),
-            otherModes: sumTypes(otherModes),
+          data={spending.map((s) => ({
+            fiscalYear: s.fiscalYear,
+            highways: s.highways,
+            otherModes:
+              s.publicTransit +
+              s.bicyclePedestrian +
+              s.aviation +
+              s.rail +
+              s.waterway,
           }))}
           margin={{ top: 20, right: 20, left: 10, bottom: 5 }}
           className={`

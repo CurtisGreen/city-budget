@@ -1,6 +1,3 @@
-// Department of Transportation counterpart of lib/types.ts. Separate because a DoT's report differs
-// from a city's: one "Transportation" function instead of departments, no property or hotel tax,
-// toll roads as the business-type activity, and spending reported by project category.
 import type { CityMetrics } from "./types";
 
 export interface DotFinancialData {
@@ -12,7 +9,7 @@ export interface DotFinancialData {
     actuariallyDeterminedContribution?: number;
     actualContribution: number;
   }[];
-  // State taxes deposited to the department (statistical section, printed in millions)
+  // Statistical section, printed in millions
   taxRevenue: {
     motorFuels: number;
     crudeOilProduction: number;
@@ -21,7 +18,6 @@ export interface DotFinancialData {
     motorVehicle: number;
   };
   // Gov-wide Statement of Activities, full accrual: includes depreciation; excludes capital outlay & debt principal.
-  // A DoT reports a single function, so the only split is governmental vs business-type (toll roads).
   fullAccrualExpenses: {
     governmental: number;
     businessType: number;
@@ -45,7 +41,7 @@ export interface DotFinancialData {
   totalRevenue: number;
   operatingGrantsAndContributions: number;
   capitalGrantsAndContributions: number;
-  // The Statement of Activities stopped printing interest after FY2015, so this is governmental funds interest + toll road interest expense
+  // Governmental funds interest + toll road interest expense
   debtInterest?: number;
   // Gross cost. Amortizable software and right-to-use assets are included, same as in capitalAssets
   governmentCapitalAssetsNotBeingDepreciated: number;
@@ -62,12 +58,25 @@ export interface DotFinancialData {
     appropriations: number;
     investmentAndOther: number;
   };
-  // Not from the ACFR: Transportation Program Expenditures report, "Expenditures by Unified Transportation
-  // Program Category", names verbatim. Contractor payments and grants, excludes indirect costs, and has no
-  // line for ferry operations or debt service. total is the printed grand total
+  // Not from the ACFR, from Transportation Program Expenditures report
   programSpending?: {
     total: number;
-    categories: { name: string; value: number }[];
+    preventiveMaintenanceAndRehabilitation: number;
+    metropolitanAndUrbanCorridors: number;
+    nonTraditionallyFunded: number;
+    statewideConnectivityCorridors: number;
+    congestionMitigationAndAirQuality: number;
+    structuresReplacementAndRehabilitation: number;
+    metropolitanMobilityAndRehabilitation: number;
+    safety: number;
+    transportationAlternatives: number;
+    supplementalTransportation: number;
+    districtDiscretionary: number;
+    strategicPriority: number;
+    aviation: number;
+    publicTransportation: number;
+    railRelated: number;
+    maritime: number;
   };
 }
 

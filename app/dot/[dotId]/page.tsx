@@ -122,10 +122,7 @@ export default async function DotPage({ params }: DotPageProps) {
       <section className="py-8">
         <div className="container mx-auto px-4">
           <h3 className="text-2xl font-bold mb-6">Program Expenditures</h3>
-          <DotProjectTable
-            spending={spending}
-            programExpenditures={info.programExpenditures}
-          />
+          <DotProjectTable spending={spending} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
             <DotHighwayVsOtherChart spending={spending} />
             <DotProjectModesChart spending={spending} />
@@ -159,7 +156,7 @@ export default async function DotPage({ params }: DotPageProps) {
             />
             <ExpenseBreakdownChart
               title="State Taxes Received"
-              description="Voters dedicated part of oil and gas taxes (Proposition 1, from FY 2015), sales taxes (Proposition 7, from FY 2018), and motor vehicle taxes (Proposition 7, from FY 2021) to the State Highway Fund"
+              description="Voters dedicated part of oil and gas taxes (Proposition 1, 2015), sales taxes (Proposition 7, 2018), and motor vehicle taxes (Proposition 7, 2021) to the State Highway Fund"
               data={taxes.data}
               categories={taxes.categories}
             />
